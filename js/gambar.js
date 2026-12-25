@@ -3,17 +3,17 @@
 // File ini hanya soal tampilan, bukan bagian inti OOP.
 // =====================================================================
 
-const T = "#1D1B3F"; // warna tinta untuk garis tepi
+const T = "#3B3767"; // warna tinta untuk garis tepi
 
 // ---------- Bagian wajah gaya anime ----------
 // Satu mata besar: putih mata, iris, pupil, kilau, lalu bulu mata
 const mata = (x, warna, gelap, arah) => `
   <g transform="translate(${x} 108)">
-    <ellipse rx="13" ry="16" fill="#fff"/>
+    <ellipse rx="13" ry="16" fill="#fff"/><g class="iris">
     <ellipse cy="1" rx="10" ry="14" fill="${warna}"/>
     <path d="M-10 1A10 14 0 0 1 10 1Q0 -5 -10 1Z" fill="${gelap}"/>
     <ellipse cy="2" rx="4" ry="6.5" fill="${T}"/>
-    <circle cx="-4" cy="-6" r="4.2" fill="#fff"/><circle cx="4.5" cy="8" r="2.2" fill="#fff"/>
+    <circle cx="-4" cy="-6" r="4.2" fill="#fff"/><circle cx="4.5" cy="8" r="2.2" fill="#fff"/></g>
     <path d="M${-15 * arah} -4Q${-8 * arah} -19 ${4 * arah} -17Q${13 * arah} -15 ${15 * arah} -4L${18 * arah} -8" fill="none" stroke="${T}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>`;
 const pipi = `<path d="M62 129l-4 7M69 130l-4 7M135 130l-4 7M142 129l-4 7" stroke="#F2795F" stroke-width="2.6" stroke-linecap="round"/>`;
@@ -57,7 +57,7 @@ const KRU = {
     <path d="M56 142q4 20 16 28M144 142q-4 20-16 28M100 152v22" stroke="#6B3615" stroke-width="4" stroke-linecap="round" fill="none"/>
     <path d="M84 136q5-7 10 0t11 0 11 0" stroke="${T}" stroke-width="4" fill="none" stroke-linecap="round"/>
     <g fill="#fff" stroke="${T}" stroke-width="3"><circle cx="78" cy="98" r="10"/><circle cx="122" cy="98" r="10"/></g>
-    <circle cx="80" cy="99" r="3.5" fill="${T}"/><circle cx="120" cy="99" r="3.5" fill="${T}"/>
+    <g class="iris"><circle cx="80" cy="99" r="4" fill="${T}"/><circle cx="120" cy="99" r="4" fill="${T}"/></g>
     <path d="M62 86Q76 72 92 84M138 86Q124 72 108 84" stroke="#6B3615" stroke-width="8" stroke-linecap="round" fill="none"/>
     <ellipse cx="100" cy="110" rx="8" ry="6" fill="#EFB18E" stroke="${T}" stroke-width="3"/>
     <path d="M46 70Q36 60 44 46Q30 24 56 18Q70 -4 100 6Q130 -4 144 18Q170 24 156 46Q164 60 154 70Q100 54 46 70Z" fill="#fff" stroke="${T}" stroke-width="3.5" stroke-linejoin="round"/>
@@ -86,9 +86,12 @@ const KRU = {
 const wajah = nama => `<svg viewBox="0 0 200 200" aria-hidden="true">${KRU[nama]}</svg>`;
 
 // ---------- Kapal kedai ----------
+// Kru di kapal bisa ditekan, jadi tiap kru diberi peran tombol
+const kruKapal = (nama, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+    <g class="kru" data-kru="${nama}" role="button" tabindex="0" aria-label="Sapa ${nama}">${KRU[nama]}</g></g>`;
 const garisLayar = [0, 1, 2, 3, 4, 5, 6].map(i =>
   `<rect x="${200 + i * 88}" y="20" width="88" height="300" fill="${i % 2 ? "#fff" : "#D92B3A"}"/>`).join("");
-const KAPAL = `<svg viewBox="0 0 1000 600" aria-hidden="true">
+const KAPAL = `<svg viewBox="0 0 1000 600" role="group" aria-label="Kru kedai">
   <defs><clipPath id="layar"><path d="M226 62Q500 40 774 62Q806 180 772 300Q500 256 228 300Q194 180 226 62Z"/></clipPath></defs>
   <path d="M500 22L90 300M500 22L900 280" stroke="${T}" stroke-width="3"/>
   <path d="M500 10l84 14-84 20Z" fill="#FFC42E" stroke="${T}" stroke-width="4" stroke-linejoin="round"/>
@@ -97,9 +100,7 @@ const KAPAL = `<svg viewBox="0 0 1000 600" aria-hidden="true">
   <path d="M226 62Q500 40 774 62Q806 180 772 300Q500 256 228 300Q194 180 226 62Z" fill="none" stroke="${T}" stroke-width="5"/>
   <path d="M204 60Q500 36 796 60" stroke="${T}" stroke-width="20" stroke-linecap="round" fill="none"/>
   <path d="M204 60Q500 36 796 60" stroke="#8A4B24" stroke-width="12" stroke-linecap="round" fill="none"/>
-  <g transform="translate(226 262) scale(.96)">${KRU.bjarni}</g>
-  <g transform="translate(598 272) scale(.92)">${KRU.ylva}</g>
-  <g transform="translate(406 262) scale(.96)">${KRU.runa}</g>
+  ${kruKapal("bjarni", 226, 262, 0.96)}${kruKapal("ylva", 598, 272, 0.92)}${kruKapal("runa", 406, 262, 0.96)}
   <path d="M66 340C44 268 30 200 74 186C108 178 116 220 86 224" stroke="${T}" stroke-width="38" stroke-linecap="round" fill="none"/>
   <path d="M66 340C44 268 30 200 74 186C108 178 116 220 86 224" stroke="#8A4B24" stroke-width="29" stroke-linecap="round" fill="none"/>
   <path d="M914 392C962 300 950 230 906 196" stroke="${T}" stroke-width="50" fill="none"/>
@@ -112,7 +113,7 @@ const KAPAL = `<svg viewBox="0 0 1000 600" aria-hidden="true">
     <path d="M938 181l7 13 8-12 7 11 8-13" fill="#fff" stroke-width="4"/>
     <circle cx="920" cy="146" r="19" fill="#fff"/>
   </g>
-  <circle cx="926" cy="152" r="6" fill="${T}"/><circle cx="978" cy="150" r="3.5" fill="${T}"/>
+  <g class="iris"><circle cx="924" cy="149" r="7" fill="${T}"/></g><circle cx="978" cy="150" r="3.5" fill="${T}"/>
   <path d="M30 318C70 420 160 446 300 452H700C840 446 912 414 950 312L978 326C966 470 880 590 720 600H280C120 590 26 470 14 332Z" fill="#A65D2E" stroke="${T}" stroke-width="5" stroke-linejoin="round"/>
   <path d="M24 384C70 480 170 500 300 504H700C840 498 920 470 966 384M54 460C110 530 190 548 300 552H700C820 548 890 520 936 460" stroke="#6B3615" stroke-width="4" fill="none"/>
   <path d="M30 318C70 420 160 446 300 452H700C840 446 912 414 950 312L978 326C940 440 850 470 700 474H300C150 470 60 440 14 332Z" fill="#FFC42E" stroke="${T}" stroke-width="5" stroke-linejoin="round"/>
