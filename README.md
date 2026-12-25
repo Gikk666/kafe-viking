@@ -10,7 +10,8 @@ Web pemesanan kafe bertema Viking dengan gaya anime. Tugas OOP studi kasus 14: P
 - Daftar menu dengan pilihan porsi, level pedas, ukuran, dan suhu
 - Bill dengan pajak 10%, diskon paket, kembalian, dan struk
 - Laporan penjualan, unduh `.txt`, simpan dan buka data `.json`
-- Halaman Konsep OOP untuk mencoba polymorphism dan abstract class langsung
+- Halaman Belajar OOP: 7 langkah interaktif dengan kode yang menyala, percobaan, dan pertanyaan ringan
+- Kru di kapal bisa disapa, dan matanya mengikuti kursor
 
 ## Hierarki class
 
@@ -29,6 +30,7 @@ Menu (abstract)
 | `style.css` | Warna dan tata letak |
 | `js/model.js` | Semua class OOP |
 | `js/app.js` | Penghubung class dengan tampilan |
+| `js/belajar.js` | Isi dan percobaan halaman Belajar OOP |
 | `js/gambar.js` | Gambar kru, kapal, dan makanan |
 | `cpp/kedai.cpp` | Versi C++ dengan class, menu, dan harga yang sama |
 
