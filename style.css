@@ -39,7 +39,7 @@ nav a[aria-current] { background: var(--tinta); color: #fff; }
 .kapal { position: relative; container-type: inline-size; width: min(94%, 860px, calc((100svh - 220px) * 1.66)); min-width: min(94%, 560px); margin: 18px auto 0; transform-origin: 50% 90%; animation: ayun 6s ease-in-out infinite alternate; }
 @keyframes ayun { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg) translateY(4px); } }
 .iris { transform: translate(calc(var(--mx, 0) * 3px), calc(var(--my, 0) * 2.5px)); transition: transform .18s ease-out; }
-.kru { cursor: pointer; }
+.kru { cursor: pointer; outline: none; }
 .kru:focus-visible { outline: none; filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 5px #fff); }
 .kapal h1 { pointer-events: none; position: absolute; inset: 11% 0 auto; text-align: center; font-size: 7cqw; line-height: 1.04; color: var(--madu); -webkit-text-stroke: 1.9cqw var(--tinta); paint-order: stroke fill; transform: rotate(-3deg); }
 .perisai-baris { position: absolute; left: 13%; right: 13%; top: 74.5%; display: flex; justify-content: space-between; }
