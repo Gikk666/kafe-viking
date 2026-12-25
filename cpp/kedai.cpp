@@ -226,7 +226,7 @@ public:
         auto coklat = make_shared<Minuman>("Cokelat Beruang", 16000);
         auto aurora = make_shared<Minuman>("Susu Aurora", 17000, true);
         daftarMenu = {iga, paha, sup, nasi, roti, gulung, madu, kopi, coklat, aurora,
-            make_shared<Paket>("Paket Gagal Merampok", vector<shared_ptr<Menu>>{roti, kopi}, 0.10),
+            make_shared<Paket>("Paket Sarapan Kru", vector<shared_ptr<Menu>>{roti, kopi}, 0.10),
             make_shared<Paket>("Paket Terjang Badai", vector<shared_ptr<Menu>>{sup, madu}, 0.15),
             make_shared<Paket>("Paket Satu Kapal", vector<shared_ptr<Menu>>{iga, paha, madu, aurora}, 0.20)};
     }
