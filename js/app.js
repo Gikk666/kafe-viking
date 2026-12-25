@@ -11,9 +11,12 @@ const saringan = { kategori: "Semua", kata: "" };
 
 // ---------- Kru yang bertugas di tiap kategori ----------
 const BAGIAN = {
-  Makanan: { kru: "bjarni", nama: "Bjarni, juru masak", kata: "Dulu Bjarni ikut merampok, tapi selalu mabuk laut. Sekarang dia aman di dapur." },
-  Minuman: { kru: "ylva", nama: "Ylva, peracik minuman", kata: "Ylva hafal semua resep sambil tidur. Secara harfiah." },
-  Paket: { kru: "runa", nama: "Runa, kapten", kata: "Runa menyebutnya strategi perang. Kami menyebutnya diskon." }
+  Makanan: { kru: "bjarni", nama: "Bjarni, juru masak", kata: "Bjarni gampang mabuk laut, jadi dia paling betah di dapur. Masakannya selalu hangat.",
+    sapa: ["Halo! Hari ini aku masak sup ikan. Baunya sampai ke tiang layar.", "Jenggot ini rahasia dapurku. Bukan bumbunya, ya. Cuma penyemangat.", "Kalau kapalnya goyang, pegang mangkukmu dulu, baru pegang kursi."] },
+  Minuman: { kru: "ylva", nama: "Ylva, peracik minuman", kata: "Ylva hafal semua resep, bahkan saat setengah tidur.",
+    sapa: ["Hm? Oh, halo... Mau yang hangat atau yang dingin?", "Aku tidak tidur. Aku cuma mengecek kelopak mataku dari dalam.", "Madu Valhalla paling enak diminum pelan-pelan, sambil lihat gunung."] },
+  Paket: { kru: "runa", nama: "Runa, kapten", kata: "Runa suka memilihkan menu yang cocok. Paket selalu lebih hemat.",
+    sapa: ["Halo, aku Runa! Helmnya kebesaran, tapi semangatku pas.", "Kapal ini tidak pernah tersesat. Kadang cuma ambil jalan yang lebih indah.", "Bingung pilih apa? Coba Paket Satu Kapal kalau datang ramai-ramai."] }
 };
 
 // ---------- Fungsi bantu ----------
@@ -33,6 +36,29 @@ function celetuk(kru, nama, kata) {
 }
 const kataRuna = kata => celetuk("runa", BAGIAN.Paket.nama, kata);
 
+// Gerakan halus. Tidak dijalankan kalau pengguna memilih "kurangi gerakan".
+const tenang = matchMedia("(prefers-reduced-motion: reduce)");
+const gerak = (elemen, bingkai, lama = 350) => { if (!tenang.matches) elemen.animate(bingkai, { duration: lama, easing: "ease-out" }); };
+const membal = elemen => gerak(elemen, [{ transform: "scale(.9)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }]);
+
+// Gambar pesanan melayang ke bill
+function terbangKeBill(gambar) {
+  if (tenang.matches) return;
+  const bilah = el("bilah-bill"); // di HP, bill ada di bilah bawah
+  const tujuan = getComputedStyle(bilah).display === "none" ? el("bill") : bilah;
+  const a = gambar.getBoundingClientRect(), b = tujuan.getBoundingClientRect();
+  const salinan = gambar.cloneNode(true);
+  salinan.classList.add("terbang");
+  Object.assign(salinan.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px" });
+  document.body.append(salinan);
+  const x = b.left + b.width / 2 - a.left - a.width / 2, y = Math.min(b.top + 60, innerHeight - 30) - a.top - a.height / 2;
+  salinan.animate([
+    { transform: "none" },
+    { transform: `translate(${x * 0.5}px, ${y * 0.5 - 90}px) scale(.8)`, opacity: 1, offset: 0.55 },
+    { transform: `translate(${x}px, ${y}px) scale(.25)`, opacity: 0 }
+  ], { duration: 650, easing: "ease-in-out" }).onfinish = () => salinan.remove();
+}
+
 // ---------- Meja: perisai di sisi kapal ----------
 function tampilMeja() {
   el("daftar-meja").innerHTML = kafe.daftarMeja.map(m => `
@@ -40,13 +66,28 @@ function tampilMeja() {
       aria-label="Meja ${m.nomor}, ${m.kursi} kursi, ${m.terisi ? "ada pesanan" : "kosong"}"><span>${m.nomor}</span></button>`).join("");
 }
 
+// Kotak dialog di bawah kapal
+function bicara(kru, kata) {
+  el("nama-kru").textContent = Object.values(BAGIAN).find(b => b.kru === kru).nama;
+  el("kata-kru").textContent = kata;
+  gerak(el("kata-kru"), [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }]);
+  gerak(document.querySelector(`.kru[data-kru="${kru}"]`),
+    [{ transform: "none" }, { transform: "translateY(-16px)" }, { transform: "none" }, { transform: "translateY(-6px)" }, { transform: "none" }], 600);
+}
+
 function sapaMeja(awal) {
   const m = mejaAktif;
-  el("kata-runa").textContent = awal
-    ? "Selamat datang di kapal! Pilih perisai untuk duduk. Satu perisai, satu meja. Perang ditunda sampai kenyang."
+  bicara("runa", awal
+    ? "Selamat datang di kapal! Pilih perisai untuk duduk, satu perisai untuk satu meja. Kamu juga boleh menyapa kami, tinggal tekan orangnya."
     : m.terisi
-      ? `Meja ${m.nomor} sudah pesan ${rupiah(m.pesanan.hitungTotal())}. Mau tambah, atau bayar sebelum Bjarni lupa?`
-      : `Meja ${m.nomor}, muat ${m.kursi} orang. Silakan pilih menu di bawah. Kapak boleh dititip di depan.`;
+      ? `Meja ${m.nomor} sudah pesan ${rupiah(m.pesanan.hitungTotal())}. Mau tambah lagi, atau langsung bayar?`
+      : `Meja ${m.nomor}, muat ${m.kursi} orang. Silakan pilih menu di bawah, santai saja.`);
+}
+
+function sapaKru(kru) {
+  const bagian = Object.values(BAGIAN).find(b => b.kru === kru);
+  bagian.giliran = ((bagian.giliran ?? -1) + 1) % bagian.sapa.length;
+  bicara(kru, bagian.sapa[bagian.giliran]);
 }
 
 // ---------- Daftar menu ----------
@@ -128,7 +169,7 @@ function bukaBayar() {
   el("dialog").innerHTML = `
     <form>
       <h2>Bayar meja ${mejaAktif.nomor}</h2>
-      <p>Totalnya <b>${rupiah(total)}</b>. Kedai ini tidak menerima barang rampasan.</p>
+      <p>Totalnya <b>${rupiah(total)}</b>.</p>
       <label for="uang">Uang yang diterima</label>
       <input id="uang" inputmode="numeric" autocomplete="off">
       <div class="opsi">${cepat.map(n => `<button type="button" class="tombol tipis" data-uang="${n}">${n === total ? "Uang pas" : rupiah(n)}</button>`).join("")}</div>
@@ -217,19 +258,13 @@ async function bukaFile(file) {
   } catch { kataRuna("File ini tidak bisa dibaca. Pilih file dari tombol Simpan data .json."); }
 }
 
-// ---------- Halaman Konsep OOP ----------
+// ---------- Halaman Belajar OOP (langkah interaktifnya ada di belajar.js) ----------
 function tampilOOP() {
   const rumus = { Makanan: "harga dasar + porsi + level pedas", Minuman: "harga dasar + ukuran + es", Paket: "jumlah harga isi - diskon" };
   el("silsilah").innerHTML = `<div class="induk"><h3>Menu</h3><code>abstract, hitungHarga() belum diisi</code></div><div class="cabang"></div>` +
     Object.entries(BAGIAN).map(([kelas, b]) => `<div class="anak ${kelas}">${wajah(b.kru)}<h3>${kelas}</h3><code>hitungHarga()</code><p>${rumus[kelas]}</p></div>`).join("");
 
-  el("demo-poly").innerHTML = ["iga", "madu", "badai"].map(id => kafe.cariMenu(id)).map(menu => `
-    <div class="${menu.kategori}" data-menu="${menu.id}">
-      <div class="panel-gambar" style="border:var(--garis)">${gambarMenu(menu)}</div>
-      <div><b>${menu.nama}</b><br>objek dari class ${menu.kategori}</div>
-      <div class="opsi">${pilihanOpsi(menu) || `${rupiah(menu.hargaDasar)}, diskon ${menu.diskon * 100}%`}</div>
-      <output data-harga>${rupiah(menu.hitungHarga())}</output>
-    </div>`).join("");
+  mulaiBelajar();
 
   el("daftar-konsep").innerHTML = [
     ["Class dan object", "Class itu cetakan, object itu hasil cetakannya. Iga Bakar Berserker adalah object dari class Makanan.", `new Makanan("iga", "Iga Bakar Berserker", ...)`],
@@ -244,11 +279,6 @@ function tampilOOP() {
   ].map(([nama, arti, kode]) => `<dt>${nama}</dt><dd>${arti}<br><code>${aman(kode)}</code></dd>`).join("");
 }
 
-function jalankanDemo(kode, perintah) {
-  try { perintah(); }
-  catch (galat) { el("hasil-demo").textContent = `> ${kode}\n${galat.name}: ${galat.message}`; }
-}
-
 // ---------- Semua klik ditangani di sini ----------
 const AKSI = {
   "tambah": tombol => {
@@ -257,6 +287,7 @@ const AKSI = {
     const opsi = bacaOpsi(panel);
     mejaAktif.pesanan.tambah(menu, opsi);
     segarkan();
+    terbangKeBill(panel.querySelector(".panel-gambar svg"));
     celetuk(BAGIAN[menu.kategori].kru, BAGIAN[menu.kategori].nama, menu.komentar(opsi)); // polymorphism lagi
   },
   "buka-bayar": bukaBayar,
@@ -264,15 +295,12 @@ const AKSI = {
   "cetak": () => window.print(),
   "unduh-laporan": () => kafe.penyimpanan.unduh("laporan-kedai.txt", kafe.laporan.keTeks()),
   "ekspor": () => kafe.penyimpanan.unduh("data-kedai.json", JSON.stringify(kafe, null, 2)),
-  "impor": () => el("file-data").click(),
-  "demo-abstract": () => jalankanDemo(`new Menu("x", "Tes", "-", 1000)`, () => new Menu("x", "Tes", "-", 1000)),
-  "demo-private": () => jalankanDemo("iga.hargaDasar = 1", () => {
-    "use strict"; // supaya percobaan mengganti harga menghasilkan error
-    kafe.cariMenu("iga").hargaDasar = 1;
-  })
+  "impor": () => el("file-data").click()
 };
 
 document.addEventListener("click", e => {
+  const kru = e.target.closest(".kru");
+  if (kru) return sapaKru(kru.dataset.kru);
   const tombol = e.target.closest("button");
   if (!tombol) return;
   const d = tombol.dataset;
@@ -289,6 +317,20 @@ document.addEventListener("click", e => {
   else if (d.struk) tampilStruk(kafe.laporan.daftarTransaksi[d.struk]);
 });
 
+// Kru juga bisa disapa lewat keyboard
+document.addEventListener("keydown", e => {
+  const kru = e.target.closest?.(".kru");
+  if (kru && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); sapaKru(kru.dataset.kru); }
+});
+
+// Mata kru melirik ke arah kursor
+document.addEventListener("pointermove", e => {
+  const kotak = el("kapal").getBoundingClientRect();
+  const batas = n => Math.max(-1, Math.min(1, n)).toFixed(2);
+  el("kapal").style.setProperty("--mx", batas((e.clientX - kotak.left - kotak.width / 2) / 400));
+  el("kapal").style.setProperty("--my", batas((e.clientY - kotak.top - kotak.height * 0.6) / 300));
+});
+
 // Harga dan gambar langsung berubah saat pilihannya diganti
 document.addEventListener("change", e => {
   if (e.target.dataset.opsi) {
@@ -297,6 +339,8 @@ document.addEventListener("change", e => {
     const opsi = bacaOpsi(panel);
     panel.querySelector("[data-harga]").textContent = rupiah(menu.hitungHarga(opsi));
     panel.querySelector(".panel-gambar").innerHTML = gambarMenu(menu, opsi);
+    membal(panel.querySelector(".panel-gambar svg"));
+    membal(panel.querySelector("[data-harga]"));
   }
   if (e.target.id === "file-data" && e.target.files[0]) { bukaFile(e.target.files[0]); e.target.value = ""; }
 });
