@@ -65,7 +65,7 @@ class Makanan extends Menu {
   }
 
   komentar({ porsi = 0, pedas = 0 } = {}) {
-    if (pedas === 2) return "Pedas naga? Tolong tanda tangan dulu di sini. Bukan apa-apa, cuma surat wasiat.";
+    if (pedas === 2) return "Pedas naga, siap! Air putihnya aku taruh di dekatmu, ya.";
     if (porsi === 1) return "Porsi raksasa! Akhirnya ada yang menghargai panci besarku.";
     return `${this.nama}, siap! Asal kapalnya jangan goyang. Aku mual.`;
   }
@@ -127,7 +127,7 @@ class Paket extends Menu {
 
   hitungHarga() { return Math.round(this.hargaDasar * (1 - this.diskon)); }
 
-  komentar() { return `Hemat ${rupiah(this.hemat)}! Ini jarahan paling sukses sepanjang karierku!`; }
+  komentar() { return `Hemat ${rupiah(this.hemat)}! Senang bisa bantu dompet kru hari ini.`; }
 
   labelOpsi() { return this.isi.map(menu => menu.nama).join(" + "); }
 
@@ -318,23 +318,23 @@ class Kafe {
   }
 
   static #buatDaftarMenu() {
-    const iga   = new Makanan("iga", "Iga Bakar Berserker", "Iga sapi bakar madu. Dimakan pakai tangan, sambil teriak juga boleh.", 45000);
+    const iga   = new Makanan("iga", "Iga Bakar Berserker", "Iga sapi bakar madu yang empuk, paling enak dimakan ramai-ramai.", 45000);
     const paha  = new Makanan("paha", "Paha Ayam Jarl", "Paha ayam utuh dengan tulang besar, persis seperti di anime.", 26000);
     const sup   = new Makanan("sup", "Sup Ikan Fjord", "Ikan, kentang, dan wortel dalam kuah susu hangat.", 28000);
     const nasi  = new Makanan("nasi", "Nasi Goreng Perisai", "Nasi goreng dengan telur ceplok bulat sempurna di tengahnya.", 22000);
-    const roti  = new Makanan("roti", "Roti Kapak", "Roti panggang mentega berbentuk kapak. Lebih tajam dari kapak kami.", 16000, false);
+    const roti  = new Makanan("roti", "Roti Kapak", "Roti panggang mentega berbentuk kapak. Empuk, tidak tajam sama sekali.", 16000, false);
     const gulung = new Makanan("gulung", "Gulungan Kayu Manis", "Roti gulung kayu manis dengan siraman gula leleh.", 18000, false);
 
     const madu   = new Minuman("madu", "Madu Valhalla", "Madu, jahe, dan lemon. Tanpa alkohol.", 14000, "#FFB627");
-    const kopi   = new Minuman("kopi", "Kopi Ragnarok", "Kopi hitam pekat untuk begadang sampai dunia kiamat.", 12000, "#4A2A18");
-    const coklat = new Minuman("coklat", "Cokelat Beruang", "Cokelat panas kental, cocok sebelum tidur panjang.", 16000, "#8B4A2B");
+    const kopi   = new Minuman("kopi", "Kopi Ragnarok", "Kopi hitam pekat, teman setia mengerjakan tugas malam-malam.", 12000, "#4A2A18");
+    const coklat = new Minuman("coklat", "Cokelat Beruang", "Cokelat panas kental yang menghangatkan badan.", 16000, "#8B4A2B");
     const aurora = new Minuman("aurora", "Susu Aurora", "Susu dingin dengan bunga telang dan stroberi.", 17000, "#B79CF2", true);
 
     return [
       iga, paha, sup, nasi, roti, gulung,
       madu, kopi, coklat, aurora,
-      new Paket("gagal", "Paket Gagal Merampok", "Sarapan untuk kru yang pulang dengan tangan kosong.", [roti, kopi], 0.10),
-      new Paket("badai", "Paket Terjang Badai", "Yang hangat-hangat untuk cuaca buruk.", [sup, madu], 0.15),
+      new Paket("sarapan", "Paket Sarapan Kru", "Sarapan ringan sebelum kapal berangkat.", [roti, kopi], 0.10),
+      new Paket("badai", "Paket Terjang Badai", "Yang hangat-hangat untuk cuaca dingin.", [sup, madu], 0.15),
       new Paket("kapal", "Paket Satu Kapal", "Untuk ramai-ramai. Bayarnya patungan, ya.", [iga, paha, madu, aurora], 0.20)
     ];
   }
